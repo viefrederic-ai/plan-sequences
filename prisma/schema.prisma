@@ -1,0 +1,76 @@
+// Prisma schema — plan-sequences.com
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Film {
+  id                Int      @id @default(autoincrement())
+  slug              String   @unique
+  titre             String
+  titreOriginal     String?
+  realisateur       String
+  annee             Int
+  pays              String
+  duree_secondes    Int
+  descriptionCourte String
+  descriptionLongue String
+  youtubeId         String?
+  ogImage           String?
+  tags              Tag[]    @relation("FilmTags")
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@index([annee])
+  @@index([realisateur])
+}
+
+model Article {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique
+  titre       String
+  description String
+  contenu     String
+  ogImage     String?
+  tags        Tag[]    @relation("ArticleTags")
+  published   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([published, createdAt])
+}
+
+model BlogPost {
+  id          Int      @id @default(autoincrement())
+  slug        String   @unique
+  titre       String
+  description String
+  contenu     String
+  ogImage     String?
+  tags        Tag[]    @relation("BlogTags")
+  published   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([published, createdAt])
+}
+
+model Tag {
+  id       Int        @id @default(autoincrement())
+  nom      String     @unique
+  slug     String     @unique
+  films    Film[]     @relation("FilmTags")
+  articles Article[]  @relation("ArticleTags")
+  blogs    BlogPost[] @relation("BlogTags")
+}
+
+model AdminUser {
+  id             Int      @id @default(autoincrement())
+  email          String   @unique
+  hashedPassword String
+  createdAt      DateTime @default(now())
+}
