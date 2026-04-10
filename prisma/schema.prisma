@@ -4,7 +4,7 @@ generator client {
 }
 
 datasource db {
-  provider = "sqlite"
+  provider = "mysql"
   url      = env("DATABASE_URL")
 }
 
@@ -17,8 +17,8 @@ model Film {
   annee             Int
   pays              String
   duree_secondes    Int
-  descriptionCourte String
-  descriptionLongue String
+  descriptionCourte String   @db.VarChar(500)
+  descriptionLongue String   @db.LongText
   youtubeId         String?
   ogImage           String?
   tags              Tag[]    @relation("FilmTags")
@@ -33,8 +33,8 @@ model Article {
   id          Int      @id @default(autoincrement())
   slug        String   @unique
   titre       String
-  description String
-  contenu     String
+  description String   @db.VarChar(500)
+  contenu     String   @db.LongText
   ogImage     String?
   tags        Tag[]    @relation("ArticleTags")
   published   Boolean  @default(false)
@@ -48,8 +48,8 @@ model BlogPost {
   id          Int      @id @default(autoincrement())
   slug        String   @unique
   titre       String
-  description String
-  contenu     String
+  description String   @db.VarChar(500)
+  contenu     String   @db.LongText
   ogImage     String?
   tags        Tag[]    @relation("BlogTags")
   published   Boolean  @default(false)

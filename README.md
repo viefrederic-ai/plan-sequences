@@ -2,92 +2,116 @@
 
 Base de données cinéphile dédiée aux plans-séquences du cinéma mondial.
 
-## Stack technique
+---
 
-- **Framework** : Next.js 14 (App Router, mode standalone)
-- **Base de données** : MySQL via Prisma ORM
-- **Authentification** : NextAuth.js v5 (JWT, credentials)
-- **Éditeur** : TipTap (rich text)
-- **Style** : Tailwind CSS
-- **SEO** : generateMetadata, JSON-LD, next-sitemap
+## Guide de mise en ligne sur Hostinger (étape par étape)
 
-## Installation locale
+### Étape 1 — Créer la base de données MySQL sur Hostinger
 
+1. Connecte-toi à ton **hPanel Hostinger** (panel d'administration)
+2. Va dans **Bases de données** > **MySQL**
+3. Crée une nouvelle base :
+   - Nom de la base : `plan_sequences` (ou ce que tu veux)
+   - Nom d'utilisateur : choisis un nom (ex: `admin_ps`)
+   - Mot de passe : génère un mot de passe fort et **note-le**
+4. Une fois créée, note bien ces 3 infos : **nom de la base**, **utilisateur**, **mot de passe**
+
+### Étape 2 — Créer l'application Node.js sur Hostinger
+
+1. Dans hPanel, va dans **Avancé** > **Node.js** (ou "Application Node.js")
+2. Clique sur **Créer une application**
+3. Configure :
+   - Version Node.js : **18** ou **20**
+   - Répertoire de l'application : `/plan-sequences` (ou le dossier que tu veux)
+   - URL : ton domaine `plan-sequences.com`
+4. Valide la création
+
+### Étape 3 — Envoyer le code sur Hostinger
+
+1. Dans hPanel, va dans **Fichiers** > **Gestionnaire de fichiers**
+2. Navigue vers le répertoire de ton application (celui choisi à l'étape 2)
+3. Tu as 2 options :
+   - **Option A** : Cloner depuis GitHub via le terminal SSH (plus rapide)
+   - **Option B** : Uploader un zip du projet
+
+**Option A (recommandée) — via SSH :**
+1. Dans hPanel, va dans **Avancé** > **Terminal SSH** (ou connecte-toi en SSH)
+2. Tape ces commandes une par une :
 ```bash
-# 1. Installer les dépendances
+cd /home/ton-utilisateur/domains/plan-sequences.com/public_html
+git clone https://github.com/viefrederic-ai/plan-sequences.git .
 npm install
-
-# 2. Copier et configurer les variables d'environnement
-cp .env.local.example .env.local
-# Éditer .env.local avec vos identifiants MySQL
-
-# 3. Générer le client Prisma et pousser le schéma
-npx prisma generate
-npx prisma db push
-
-# 4. Créer le premier compte administrateur
-npx tsx scripts/create-admin.ts admin@example.com MotDePasse123
-
-# 5. Lancer le serveur de développement
-npm run dev
 ```
 
-Le site est accessible sur `http://localhost:3000` et l'admin sur `http://localhost:3000/admin`.
+### Étape 4 — Configurer les variables d'environnement
 
-## Déploiement sur Hostinger (Node.js)
+1. Dans le répertoire du projet, crée un fichier `.env` avec ce contenu :
+```
+DATABASE_URL="mysql://UTILISATEUR:MOT_DE_PASSE@localhost:3306/NOM_DE_LA_BASE"
+NEXTAUTH_SECRET="colle-ici-une-chaine-aleatoire-tres-longue"
+NEXTAUTH_URL="https://plan-sequences.com"
+NEXT_PUBLIC_SITE_URL="https://plan-sequences.com"
+```
 
-1. **Base de données** : créer une base MySQL depuis le panel Hostinger, noter les identifiants.
+**Remplace :**
+- `UTILISATEUR` → le nom d'utilisateur MySQL créé à l'étape 1
+- `MOT_DE_PASSE` → le mot de passe MySQL
+- `NOM_DE_LA_BASE` → le nom de la base de données
 
-2. **Variables d'environnement** sur Hostinger :
-   ```
-   DATABASE_URL=mysql://user:pass@localhost:3306/nom_base
-   NEXTAUTH_SECRET=votre-secret-aleatoire
-   NEXTAUTH_URL=https://plan-sequences.com
-   NEXT_PUBLIC_SITE_URL=https://plan-sequences.com
-   ```
+**Pour générer la chaîne secrète NEXTAUTH_SECRET :**
+- Va sur https://generate-secret.vercel.app/32 et copie le résultat
 
-3. **Build** :
-   ```bash
-   npm install
-   npx prisma generate
-   npx prisma db push
-   npm run build
-   ```
+### Étape 5 — Initialiser la base de données et construire le site
 
-4. **Démarrage** (mode standalone) :
-   ```bash
-   node .next/standalone/server.js
-   ```
-   Hostinger démarre automatiquement l'app Node.js sur le port configuré.
+Dans le terminal SSH, tape ces commandes :
+```bash
+npx prisma generate
+npx prisma db push
+npm run build
+```
 
-5. **Créer le compte admin en production** :
-   ```bash
-   npx tsx scripts/create-admin.ts votre@email.com VotreMotDePasse
-   ```
+### Étape 6 — Créer ton compte administrateur
+
+Toujours dans le terminal SSH :
+```bash
+npx tsx scripts/create-admin.ts ton@email.com TonMotDePasse
+```
+Remplace `ton@email.com` et `TonMotDePasse` par ce que tu veux.
+
+### Étape 7 — Démarrer le site
+
+Dans la configuration Node.js de Hostinger :
+- **Script de démarrage** : `node .next/standalone/server.js`
+- **Port** : celui assigné par Hostinger (souvent 3000)
+
+Clique sur **Redémarrer l'application**.
+
+### Étape 8 — Vérifier
+
+- Ouvre `https://plan-sequences.com` → tu devrais voir la page d'accueil
+- Ouvre `https://plan-sequences.com/admin` → connecte-toi avec le compte créé à l'étape 6
+
+---
 
 ## Utilisation de l'admin
 
-- **`/admin`** : Dashboard avec compteurs et derniers ajouts
-- **`/admin/films`** : CRUD des plans-séquences (titre, réalisateur, année, pays, durée, vidéo YouTube, description courte/longue)
-- **`/admin/articles`** : CRUD des articles éditoriaux avec éditeur TipTap
-- **`/admin/blog`** : CRUD des posts de blog avec éditeur TipTap
-- **`/admin/tags`** : Gestion des tags (création, suppression)
+- **`/admin`** : Tableau de bord avec compteurs
+- **`/admin/films`** : Ajouter, modifier, supprimer des plans-séquences
+- **`/admin/articles`** : Rédiger des articles avec l'éditeur de texte riche
+- **`/admin/blog`** : Rédiger des posts de blog
+- **`/admin/tags`** : Créer des tags pour organiser le contenu
 
-### Ajouter un film
+### Pour ajouter un plan-séquence
 
-1. Aller sur `/admin/films` → **+ Nouveau film**
-2. Remplir le formulaire (titre, réalisateur, année, pays, durée en secondes, descriptions, ID YouTube)
-3. Uploader une image OG si nécessaire
-4. Enregistrer → le film apparaît immédiatement sur le site public
+1. Va sur `/admin/films` → clique **+ Nouveau film**
+2. Remplis : titre, réalisateur, année, pays, durée en secondes
+3. Colle l'**ID YouTube** de la vidéo (la partie après `v=` dans l'URL YouTube)
+4. Écris une description courte et une description longue
+5. Clique **Créer le film** → il apparaît immédiatement sur le site
 
-### Ajouter un article ou post de blog
+### Pour écrire un article ou un post
 
-1. Aller sur `/admin/articles` ou `/admin/blog` → **+ Nouveau**
-2. Rédiger avec l'éditeur TipTap (headings, bold, italic, listes, liens, images, citations)
-3. Cocher « Publier » pour rendre visible sur le site public
-4. Enregistrer
-
-## Sitemap & SEO
-
-Le sitemap est généré automatiquement après chaque `npm run build` via `next-sitemap`.
-Les routes `/admin/*` sont exclues du `robots.txt`.
+1. Va sur `/admin/articles` ou `/admin/blog` → clique **+ Nouveau**
+2. Écris avec l'éditeur (titres, gras, italique, listes, liens, images, citations)
+3. Coche **Publier** pour le rendre visible
+4. Clique **Créer**
